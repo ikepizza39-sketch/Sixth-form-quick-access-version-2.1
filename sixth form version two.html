@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="description" content="Quick access to applications and specifications for students">
+    <meta name="keywords" content="Quick Access, Applications, Specifications, Student Resources">
+    <meta name="author" content="Imran786insanweb">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Access</title>
+    <style>
+        body {
+            background-color: #0a192f;
+            color: #ccd6f6;
+            font-family: Arial, sans-serif;
+            margin: 40px auto;
+            max-width: 900px;
+            padding: 0 20px;
+        }
+        
+        a { text-decoration: none; transition: color 0.3s; }
+        a:hover { text-decoration: underline; }
+
+        h1, h2 {
+            color: #64ffda;
+            text-align: center;
+        }
+        h1:nth-of-type(2), h2#game-heading, h2#drawing-heading {
+            color: #aaff00; 
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .app-button {
+            display: inline-block;
+            background-color: #112240;
+            border-radius: 25px;
+            padding: 10px 20px;
+            margin: 5px;
+            text-align: center;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        
+        .app-button.teal {
+            color: #64ffda;
+            border: 2px solid #64ffda;
+        }
+        .app-button.teal:hover {
+            background-color: #64ffda;
+            color: #0a192f;
+            transform: translateY(-3px);
+        }
+
+        .app-button.neon-green {
+            color: #aaff00;
+            border: 2px solid #aaff00;
+        }
+        .app-button.neon-green:hover {
+            background-color: #aaff00;
+            color: #0a192f;
+            transform: translateY(-3px);
+        }
+
+        .app-button.neon-pink {
+            color: #FF007F;
+            border: 2px solid #FF007F;
+        }
+        .app-button.neon-pink:hover {
+            background-color: #FF007F;
+            color: #0a192f;
+            transform: translateY(-3px);
+        }
+        
+        .app-button.neon-blue {
+            color: #00FFFF;
+            border: 2px solid #00FFFF;
+        }
+        .app-button.neon-blue:hover {
+            background-color: #00FFFF;
+            color: #0a192f;
+            transform: translateY(-3px);
+        }
+
+        .timetable-container {
+            display: flex;
+            background-color: #112240;
+            border: 1px solid #64ffda;
+            position: relative;
+            overflow-x: auto;
+        }
+
+        .time-axis {
+            flex-basis: 60px;
+            flex-shrink: 0;
+            font-weight: bold;
+            font-size: 0.9em;
+            color: #ccd6f6;
+        }
+        .time-axis-hour {
+            height: 60px;
+            padding: 5px;
+            border-bottom: 1px solid #0a192f;
+            border-right: 1px solid #64ffda;
+            box-sizing: border-box;
+        }
+        
+        .day-column {
+            flex-basis: 150px;
+            flex-grow: 1;
+            border-right: 1px solid #64ffda;
+            position: relative;
+        }
+        .day-column:last-child {
+            border-right: none;
+        }
+        .day-header {
+            text-align: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #64ffda;
+            color: #ccd6f6;
+            background-color: #193259;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+        }
+        
+        .hour-slot {
+            height: 60px;
+            border-bottom: 1px dashed #193259;
+            box-sizing: border-box;
+            transition: background-color 0.3s ease;
+        }
+        
+        .lesson-block {
+            position: absolute;
+            left: 2px;
+            right: 2px;
+            padding: 5px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            overflow: hidden;
+            box-sizing: border-box;
+            transition: all 0.2s ease-out;
+            z-index: 1;
+        }
+        
+        .lesson-block:hover {
+            transform: scale(1.1);
+            font-size: 0.9em;
+            height: auto;
+            overflow: visible;
+            z-index: 10;
+        }
+        
+        .lesson-teal {
+            background-color: #113a40;
+            border: 1px solid #64ffda;
+            color: #64ffda;
+        }
+        .lesson-green {
+            background-color: #2a3d03;
+            border: 1px solid #aaff00;
+            color: #aaff00;
+        }
+        .lesson-blue {
+            background-color: #112240;
+            border: 1px solid #8892b0;
+            color: #ccd6f6;
+        }
+        
+        .day-column.current-day .day-header {
+            background-color: #3a5b8f;
+        }
+        .day-column.current-day .hour-slot {
+            background-color: #193259;
+        }
+        .day-column.current-day .lesson-block {
+            border-color: #aaff00;
+            color: #aaff00;
+        }
+
+        .tic-tac-toe-game {
+            text-align: center;
+            margin-top: 40px;
+        }
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            width: 300px;
+            height: 300px;
+            margin: 20px auto;
+            border: 2px solid #64ffda;
+        }
+        .game-cell {
+            width: 100px;
+            height: 100px;
+            border: 1px solid #64ffda;
+            box-sizing: border-box;
+            cursor: pointer;
+            font-size: 3em;
+            font-weight: bold;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .game-cell:hover {
+            background-color: #112240;
+        }
+        .player-x { color: #64ffda; }
+        .player-o { color: #aaff00; }
+        #game-status {
+            font-size: 1.2em;
+            color: #ccd6f6;
+            height: 30px;
+        }
+        .game-controls .app-button {
+            font-size: 0.9em;
+            padding: 8px 15px;
+        }
+
+        .drawing-pad-container {
+            text-align: center;
+            margin-top: 40px;
+        }
+        #drawing-canvas {
+            border: 2px solid #64ffda;
+            background-color: #112240;
+            cursor: crosshair;
+        }
+        .drawing-controls {
+            margin-top: 10px;
+        }
+        .drawing-controls .app-button {
+             font-size: 0.9em;
+             padding: 8px 15px;
+        }
+    </style>
+</head>
+<body>
+    <hr><h1>Applications </h1><hr>
+    
+    <div class="button-group">
+        <a href="https://mail.google.com" target="_blank" class="app-button teal">Gmail</a>
+        <a href="https://www.bolton-sfc.ac.uk/shortcut-nav/portals/" target="_blank" class="app-button teal">Portal</a>
+        <a href="https://r.search.yahoo.com/_ylt=AwrkLLawrv9owzg4zyx3Bwx.;_ylu=Y29sbwMEcG9zAzEEdnRpZAMEc2VjA3Ny/RV=2/RE=1761615664/RO=10/RU=https%3a%2f%2fwww.showbie.com%2f/RK=2/RS=ZNIL5_6LqSnspqQlaPBHhSIVE6s-" target="_blank" class="app-button teal">Showbie</a>
+        <a href="httpsm://r.search.yahoo.com/_ylt=Awr.Qg7Er_9oRZcAqyN3Bwx.;_ylu=Y29sbwMEcG9zAzIEdnRpZAMEc2VjA3Ny/RV=2/RE=1761615941/RO=10/RU=https%3a%2f%2foutlook.office365.com%2fmail%2flogin.html%3fauthRedirect%3dtrue%26bO%3d1/RK=2/RS=QPL5keCo0Ym3dfxW9n9M6o8gZdI-" target="_blank" class="app-button teal">Outlook</a>
+    </div>
+
+    <hr><h1>Specifications</h1><hr>
+    
+    <div class="button-group">
+        <a href="https://www.aqa.org.uk/subjects" target="_blank" class="app-button neon-green">Chemistry</a>
+        <a href="https://www.aqa.org.uk/subjects/biology/a-level/biology-7402/specification/specification-at-a-glance" target="_blank" class="app-button neon-green">Biology</a>
+        <a href="httpsa://www.aqa.org.uk/subjects" target="_blank" class="app-button neon-green">Psychology</a>
+        <a href="https://www.aqa.org.uk/subjects" target="_blank" class="app-button neon-green">Core Maths</a>
+    </div>
+    <br>
+
+    <div class="timetable-container" id="timetable-grid">
+        <div class="time-axis">
+            <div class="time-axis-hour" style="height: 60px; padding-top: 30px;">8 AM</div>
+            <div class="time-axis-hour">9 AM</div>
+            <div class="time-axis-hour">10 AM</div>
+            <div class="time-axis-hour">11 AM</div>
+            <div class="time-axis-hour">12 PM</div>
+            <div class="time-axis-hour">1 PM</div>
+            <div class="time-axis-hour">2 PM</div>
+            <div class="time-axis-hour">3 PM</div>
+            <div class="time-axis-hour">4 PM</div>
+            <div class="time-axis-hour">5 PM</div>
+        </div>
+        <div class="day-column">
+            <div class="day-header">Mon</div>
+            <div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div>
+            <div class="lesson-block lesson-teal" style="top: 40px; height: 80px;"><strong>Psychology</strong><br>8:40 - 10:00<br>S102 | Lucy Irvine</div>
+            <div class="lesson-block lesson-green" style="top: 230px; height: 80px;"><strong>Chemistry</strong><br>11:50 - 13:10<br>T08 | Ochuko</div>
+            <div class="lesson-block lesson-blue" style="top: 430px; height: 80px;"><strong>Biology</strong><br>15:10 - 16:30<br>T11 | Ross Kearns</div>
+        </div>
+        <div class="day-column">
+            <div class="day-header">Tue</div>
+            <div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div>
+            <div class="lesson-block lesson-green" style="top: 40px; height: 60px;"><strong>Chemistry</strong><br>8:40 - 9:40<br>T101 | Ochuko</div>
+            <div class="lesson-block lesson-teal" style="top: 155px; height: 105px;"><strong>Psychology</strong><br>10:35 - 12:20<br>S102 | Lucy Irvine</div>
+            <div class="lesson-block lesson-blue" style="top: 270px; height: 30px;"><strong>Enrich Chess Club</strong><br>12:30 - 13:00<br>F16</div>
+            <div class="lesson-block lesson-blue" style="top: 300px; height: 35px;"><strong>A1 Tutor Group</strong><br>13:00 - 13:35<br>S18</div>
+            <div class="lesson-block lesson-green" style="top: 400px; height: 95px;"><strong>Chemistry</strong><br>14:40 - 16:15<br>T11 | Ochuko Akpodiete</div>
+        </div>
+        <div class="day-column">
+            <div class="day-header">Wed</div>
+            <div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div>
+            <div class="lesson-block lesson-green" style="top: 155px; height: 105px;"><strong>Chemistry</strong><br>10:35 - 12:20<br>T01 | Ochuko Akpodiete</div>
+            <div class="lesson-block lesson-teal" style="top: 400px; height: 95px;"><strong>Psychology</strong><br>14:40 - 16:15<br>S102 | Lucy Irvine</div>
+        </div>
+        <div class="day-column">
+            <div class="day-header">Thu</div>
+            <div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div>
+            <div class="lesson-block lesson-blue" style="top: 40px; height: 105px;"><strong>Biology</strong><br>8:40 - 10:25<br>T05 | Ross Kearns</div>
+            <div class="lesson-block lesson-blue" style="top: 155px; height: 105px;"><strong>EPQ</strong><br>10:35 - 12:20<br>R06 | Paul</div>
+            <div class="lesson-block lesson-blue" style="top: 300px; height: 95px;"><strong>Core Maths</strong><br>13:00 - 14:35<br>T101 | Natalie</div>
+        </div>
+        <div class="day-column">
+            <div class="day-header">Fri</div>
+            <div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div><div class="hour-slot"></div>
+            <div class="lesson-block lesson-blue" style="top: 40px; height: 100px;"><strong>EPQ</strong><br>8:40 - 10:20<br>F102 | Paul Trumble</div>
+            <div class="lesson-block lesson-blue" style="top: 150px; height: 95px;"><strong>Biology</strong><br>10:30 - 12:05<br>T04 | Ross Kearns</div>
+            <div class="lesson-block lesson-blue" style="top: 390px; height: 80px;"><strong>Core Maths</strong><br>14:30 - 15:50<br>T101 | Natalie Leigh</div>
+        </div>
+    </div>
+    <br>
+
+    <div class="tic-tac-toe-game">
+        <h2 id="game-heading">Tic-Tac-Toe</h2>
+        <p id="game-status">Player X's turn</p>
+        <div class="game-board" id="game-board">
+            <div class="game-cell" data-index="0"></div>
+            <div class="game-cell" data-index="1"></div>
+            <div class="game-cell" data-index="2"></div>
+            <div class="game-cell" data-index="3"></div>
+            <div class="game-cell" data-index="4"></div>
+            <div class="game-cell" data-index="5"></div>
+            <div class="game-cell" data-index="6"></div>
+            <div class="game-cell" data-index="7"></div>
+            <div class="game-cell" data-index="8"></div>
+        </div>
+        <div class="game-controls button-group">
+            <button class="app-button teal" id="hvh-button">Human vs. Human</button>
+            <button class="app-button neon-green" id="hva-button">Human vs. AI</button>
+            <button class="app-button teal" id="restart-button">Restart</button>
+        </div>
+    </div>
+    
+    <div class="drawing-pad-container">
+        <h2 id="drawing-heading">Drawing Pad</h2>
+        <canvas id="drawing-canvas" width="800" height="400"></canvas>
+        <div class="drawing-controls button-group">
+            <button class="app-button teal" id="draw-teal">Teal</button>
+            <button class="app-button neon-green" id="draw-green">Neon Green</button>
+            <button class="app-button neon-pink" id="draw-pink">Neon Pink</button>
+            <button class="app-button neon-blue" id="draw-blue">Neon Blue</button>
+            <button class="app-button teal" id="draw-eraser">Eraser</button>
+            <button class="app-button teal" id="draw-clear">Clear</button>
+        </div>
+    </div>
+
+    <script>
+        function highlightCurrentDay() {
+            const date = new Date();
+            const currentDayIndex = date.getDay();
+            const targetColumnIndex = currentDayIndex - 1;
+
+            if (targetColumnIndex >= 0 && targetColumnIndex <= 4) {
+                const dayColumns = document.querySelectorAll('#timetable-grid .day-column');
+                if (dayColumns[targetColumnIndex]) {
+                    dayColumns[targetColumnIndex].classList.add('current-day');
+                }
+            }
+        }
+        highlightCurrentDay();
+
+        const tttStatusDisplay = document.getElementById('game-status');
+        const tttGameCells = document.querySelectorAll('.game-cell');
+        let tttGameActive = true;
+        let tttCurrentPlayer = 'X';
+        let tttGameState = ["", "", "", "", "", "", "", "", ""];
+        let tttGameMode = 'HvsH';
+        const tttWinningConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]
+        ];
+
+        const tttWinMessage = () => `Player ${tttCurrentPlayer} has won!`;
+        const tttDrawMessage = () => `Game ended in a draw!`;
+        const tttCurrentPlayerTurn = () => `Player ${tttCurrentPlayer}'s turn`;
+        tttStatusDisplay.innerHTML = tttCurrentPlayerTurn();
+
+        function tttHandleCellPlayed(clickedCell, clickedCellIndex) {
+            tttGameState[clickedCellIndex] = tttCurrentPlayer;
+            clickedCell.innerHTML = tttCurrentPlayer;
+            clickedCell.classList.add(tttCurrentPlayer === 'X' ? 'player-x' : 'player-o');
+        }
+
+        function tttHandlePlayerChange() {
+            tttCurrentPlayer = tttCurrentPlayer === 'X' ? 'O' : 'X';
+            tttStatusDisplay.innerHTML = tttCurrentPlayerTurn();
+        }
+
+        function tttHandleResultValidation() {
+            let roundWon = false;
+            for (let i = 0; i < tttWinningConditions.length; i++) {
+                const winCondition = tttWinningConditions[i];
+                let a = tttGameState[winCondition[0]];
+                let b = tttGameState[winCondition[1]];
+                let c = tttGameState[winCondition[2]];
+                if (a === '' || b === '' || c === '') continue;
+                if (a === b && b === c) {
+                    roundWon = true;
+                    break;
+                }
+            }
+            if (roundWon) {
+                tttStatusDisplay.innerHTML = tttWinMessage();
+                tttGameActive = false;
+                return;
+            }
+            if (!tttGameState.includes("")) {
+                tttStatusDisplay.innerHTML = tttDrawMessage();
+                tttGameActive = false;
+                return;
+            }
+            tttHandlePlayerChange();
+        }
+
+        function tttHandleAIMove() {
+            let availableCells = [];
+            tttGameState.forEach((cell, index) => {
+                if (cell === "") availableCells.push(index);
+            });
+            if (availableCells.length === 0 || !tttGameActive) return;
+            const randomIndex = availableCells[Math.floor(Math.random() * availableCells.length)];
+            const aiCell = document.querySelector(`.game-cell[data-index='${randomIndex}']`);
+            tttHandleCellPlayed(aiCell, randomIndex);
+            tttHandleResultValidation();
+        }
+
+        function tttHandleCellClick(e) {
+            const clickedCell = e.target;
+            const clickedCellIndex = parseInt(clickedCell.getAttribute('data-index'));
+            if (tttGameState[clickedCellIndex] !== "" || !tttGameActive) return;
+            tttHandleCellPlayed(clickedCell, clickedCellIndex);
+            tttHandleResultValidation();
+            if (tttGameMode === 'HvsAI' && tttGameActive) {
+                setTimeout(tttHandleAIMove, 500);
+            }
+        }
+
+        function tttHandleRestartGame() {
+            tttGameActive = true;
+            tttCurrentPlayer = 'X';
+            tttGameState = ["", "", "", "", "", "", "", "", ""];
+            tttStatusDisplay.innerHTML = tttCurrentPlayerTurn();
+            tttGameCells.forEach(cell => {
+                cell.innerHTML = "";
+                cell.classList.remove('player-x', 'player-o');
+            });
+        }
+
+        function tttHandleModeChange(mode) {
+            tttGameMode = mode;
+            if (mode === 'HvsAI') {
+                document.getElementById('hva-button').style.borderColor = '#ccd6f6';
+                document.getElementById('hvh-button').style.borderColor = '#aaff00';
+            } else {
+                document.getElementById('hvh-button').style.borderColor = '#ccd6f6';
+                document.getElementById('hva-button').style.borderColor = '#aaff00';
+            }
+            tttHandleRestartGame();
+        }
+
+        tttGameCells.forEach(cell => cell.addEventListener('click', tttHandleCellClick));
+        document.getElementById('restart-button').addEventListener('click', tttHandleRestartGame);
+        document.getElementById('hvh-button').addEventListener('click', () => tttHandleModeChange('HvsH'));
+        document.getElementById('hva-button').addEventListener('click', () => tttHandleModeChange('HvsAI'));
+
+        const canvas = document.getElementById('drawing-canvas');
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+        
+        ctx.strokeStyle = '#64ffda';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        let isErasing = false;
+
+        function getMousePos(e) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top
+            };
+        }
+
+        function startDrawing(e) {
+            isDrawing = true;
+            const pos = getMousePos(e);
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            const pos = getMousePos(e);
+            ctx.lineTo(pos.x, pos.y);
+            
+            if(isErasing) {
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.lineWidth = 15;
+            } else {
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.lineWidth = 5;
+            }
+            ctx.stroke();
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+            ctx.beginPath();
+        }
+
+        function clearCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseout', stopDrawing);
+
+        document.getElementById('draw-teal').addEventListener('click', () => {
+            isErasing = false;
+            ctx.strokeStyle = '#64ffda';
+        });
+        document.getElementById('draw-green').addEventListener('click', () => {
+            isErasing = false;
+            ctx.strokeStyle = '#aaff00';
+        });
+        document.getElementById('draw-pink').addEventListener('click', () => {
+            isErasing = false;
+            ctx.strokeStyle = '#FF007F';
+        });
+        document.getElementById('draw-blue').addEventListener('click', () => {
+            isErasing = false;
+            ctx.strokeStyle = '#00FFFF';
+        });
+        document.getElementById('draw-eraser').addEventListener('click', () => {
+            isErasing = true;
+        });
+        document.getElementById('draw-clear').addEventListener('click', clearCanvas);
+
+    </script>
+</body>
+</html>
